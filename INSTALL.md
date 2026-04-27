@@ -32,6 +32,7 @@ The installer is interactive — it'll ask for the same two paths. Pass through 
 - Write `<vault>/.kb-config.sh` with the projects root.
 - Initialize a git repo in the vault.
 - Offer to add a `@<vault>/hot.md` import line to `<projects-root>/CLAUDE.md`. Accept on the user's behalf if they confirmed in step 1.
+- Offer to install the **weekly audit scheduler** (LaunchAgent on macOS, prints a cron line on Linux). Default = yes; the audit is part of the live system. Skip only if the user explicitly declines.
 - Print a `settings.json` snippet for the hooks.
 
 ### 3. Wire the hooks into `~/.claude/settings.json`
@@ -60,6 +61,7 @@ The user should test it themselves, but you can sanity-check:
 - Confirm `<vault>/.kb-config.sh` has a non-empty `KB_PROJECTS_ROOT`.
 - Confirm `~/.claude/settings.json` has all four hook entries pointing at `<vault>/scripts/*.sh`.
 - Run `bash <vault>/scripts/_lib.sh` (sources cleanly, no output expected) to catch syntax errors.
+- If the audit scheduler was installed on macOS, confirm with `launchctl list | grep com.kb.lesson-audit`. On Linux, confirm the user added the cron line.
 
 Tell the user how to test for real:
 > "Open a new Claude Code session inside one of your project folders (anything under your projects root). The session-start hook will silently look up `wiki/systems/<folder-name>.md` — none exist yet so nothing fires. Make an edit and end your turn — the Stop hook will run. Claude should evaluate whether the work warrants a lesson and tell you."
@@ -71,6 +73,7 @@ One short paragraph to the user covering:
 - Where the vault lives
 - What was added to `settings.json`
 - Whether the project-root `CLAUDE.md` was patched
+- Whether the weekly audit scheduler was installed
 - A pointer to `<vault>/CLAUDE.md` for the schema
 - A note that the system is now live for any session opened under the projects root
 

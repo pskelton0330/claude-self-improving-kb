@@ -1,0 +1,8 @@
+# Linux cron alternative for the weekly lesson audit.
+#
+# Add to your crontab with `crontab -e`. Replace {{VAULT}} with the absolute
+# path to your KB vault.
+#
+# Runs every Sunday at 10:00 AM local time.
+
+0 10 * * 0 /bin/bash {{VAULT}}/scripts/audit-lessons.sh >> /tmp/kb-audit.log 2>&1

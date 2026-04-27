@@ -6,7 +6,15 @@ When you fix a non-trivial bug or hit a surprising config gotcha during a Claude
 
 ## What you get
 
-Four hooks + four slash commands + a strict schema, all wrapped around a plain-text vault you own:
+Four hooks + four slash commands + a weekly auto-audit + a strict schema, all wrapped around a plain-text vault you own.
+
+### Three pillars
+
+1. **Capture** — Stop hook + ack-sniffer write lessons autonomously after meaningful work.
+2. **Recall** — SessionStart hook primes with system pages; symptom-retriever surfaces matching lessons before Claude re-debugs.
+3. **Audit** — weekly cron/LaunchAgent runs deterministic checks, deletes junk, flags suspects. Keeps the wiki from rotting.
+
+### Hooks
 
 | Hook | Fires on | What it does |
 |---|---|---|
@@ -15,12 +23,18 @@ Four hooks + four slash commands + a strict schema, all wrapped around a plain-t
 | **UserPromptSubmit (ack-sniffer)** | every prompt | If you said "it works" after a debug arc, nudges Claude to capture before responding. |
 | **UserPromptSubmit (symptom-retriever)** | every prompt | If you reported a problem, scores all prior lessons by keyword overlap and surfaces the top matches as context — *before* Claude re-debugs. |
 
+### Slash commands
+
 | Command | Purpose |
 |---|---|
 | `/lesson` | Manual lesson capture. Same flow as the autonomous hook. |
 | `/digest` | Process anything you dropped into `raw/inbox/` — articles, papers, reference codebases. |
 | `/refresh-system <name>` | Recompile a system page from a live symlinked source. |
 | `/wiki-lint` | Structural + semantic health check on the vault. |
+
+### Weekly audit
+
+`scripts/audit-lessons.py` runs deterministic checks (no LLM): broken frontmatter, missing body sections, orphan lessons, duplicate bodies, broken wikilinks, stale `hot.md` references. Auto-deletes triple-fail junk; flags suspects in a dated report under `wiki/audit-reports/`. Commits + pushes results. See [docs/audit.md](docs/audit.md).
 
 ## Three-layer model
 
@@ -79,7 +93,7 @@ That's it. The hooks do the rest.
 - **Don't want one of the hooks?** Remove its entry from `~/.claude/settings.json`. Each is independent.
 - **Want to add your own hook?** Drop it in `<vault>/scripts/`, source `_lib.sh` for vault discovery, add it to `settings.json`.
 
-See `docs/architecture.md`, `docs/hooks.md`, and `docs/customizing.md` for deeper detail.
+See `docs/architecture.md`, `docs/hooks.md`, `docs/audit.md`, and `docs/customizing.md` for deeper detail.
 
 ## License
 

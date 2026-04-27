@@ -122,6 +122,39 @@ EOF
   fi
 fi
 
+# --- Optional: weekly audit scheduler ---
+echo
+read -r -p "Set up weekly lesson audit (deletes junk, flags suspects, writes a dated report)? [y/N] " audit_confirm
+if [[ "$audit_confirm" == [yY] ]]; then
+  SCHEDULER_DIR="$SCRIPT_DIR/scheduler"
+  case "$(uname -s)" in
+    Darwin)
+      AGENT_DIR="$HOME/Library/LaunchAgents"
+      AGENT_FILE="$AGENT_DIR/com.kb.lesson-audit.plist"
+      mkdir -p "$AGENT_DIR"
+      if [ -e "$AGENT_FILE" ]; then
+        echo "WARN: $AGENT_FILE already exists — skipping. Remove it first to reinstall."
+      else
+        sed -e "s|{{VAULT}}|$VAULT|g" -e "s|{{HOME}}|$HOME|g" \
+          "$SCHEDULER_DIR/com.kb.lesson-audit.plist.template" > "$AGENT_FILE"
+        launchctl load "$AGENT_FILE" 2>/dev/null || true
+        echo "Installed LaunchAgent: $AGENT_FILE (runs Sundays 10am, logs to /tmp/kb-audit.log)"
+      fi
+      ;;
+    Linux)
+      CRON_LINE="0 10 * * 0 /bin/bash $VAULT/scripts/audit-lessons.sh >> /tmp/kb-audit.log 2>&1"
+      echo
+      echo "On Linux. Add this line to your crontab manually with 'crontab -e':"
+      echo
+      echo "  $CRON_LINE"
+      echo
+      ;;
+    *)
+      echo "Unknown OS — set up your own scheduler to run: bash $VAULT/scripts/audit-lessons.sh"
+      ;;
+  esac
+fi
+
 # --- Print settings.json snippet ---
 SETTINGS="$HOME/.claude/settings.json"
 SNIPPET=$(cat <<EOF
@@ -178,5 +211,7 @@ Verify after install:
   3. Claude should evaluate whether to file a lesson.
 
 Read $VAULT/CLAUDE.md for the schema and behavior rules.
+See docs/audit.md for how the weekly audit works (and how to schedule
+it later if you skipped that step).
 
 EOF
