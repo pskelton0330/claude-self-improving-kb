@@ -1,0 +1,15 @@
+# Obsidian workspace state (per-user, not content)
+.obsidian/workspace*
+.obsidian/cache
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Editor temp
+*.swp
+*.swo
+*~
+
+# Local config (paths) — copied from .kb-config.example.sh during install
+.kb-config.sh
