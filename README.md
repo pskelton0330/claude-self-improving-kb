@@ -1,5 +1,27 @@
 # claude-self-improving-kb
 
+> **⚠️ Superseded and archived.** This project's ideas now live in
+> **[persistent-context-harness](https://github.com/pskelton0330/persistent-context-harness)**,
+> which is actively maintained. Start there.
+>
+> The successor covers everything this repo did — lesson capture, session
+> priming, recall before debugging, and the weekly audit — and adds:
+>
+> - **semantic retrieval** over a vector index, because keyword scoring
+>   false-positives badly on generic technical words
+> - **Codex as well as Claude Code**, running the *same* hook files so their
+>   recall cannot drift apart
+> - a **weekly review driven by an agent CLI** rather than a pinned local model,
+>   which fails soft and stays broken when a model tag is renamed
+> - a **portable config layer**, so it installs on a machine that isn't the
+>   author's
+> - **tests** for hooks, config parsing, and shell/Python parity
+>
+> This repository is kept read-only for reference. It is not maintained, and its
+> install instructions are known to be out of date.
+
+---
+
 > A self-improving knowledge layer for Claude Code. Goal: **Claude never has to learn the same lesson twice.**
 
 When you fix a non-trivial bug or hit a surprising config gotcha during a Claude Code session, this system captures the lesson autonomously and re-injects it into future sessions before you re-debug. After a few weeks of use, your assistant stops repeating the same mistakes.
